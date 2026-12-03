@@ -1,0 +1,11 @@
+#!/bin/sh
+# Hook pre-commit partagé : bloque le commit si Gitleaks trouve un secret
+# dans les fichiers indexés (git add).
+ 
+if ! command -v gitleaks >/dev/null 2>&1; then
+  echo "pre-commit : gitleaks n'est pas installé." >&2
+  exit 1
+fi
+ 
+gitleaks git --pre-commit --staged --redact -v
+
