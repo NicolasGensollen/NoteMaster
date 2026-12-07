@@ -51,6 +51,7 @@ jobs:
           semgrep scan
           --config p/default
           --config p/security-audit
+          --config .semgrep/
           --metrics=off
           --sarif --output semgrep.sarif
       - name: Publier les résultats dans l'onglet Security

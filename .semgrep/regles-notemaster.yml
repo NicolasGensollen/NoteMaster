@@ -1,0 +1,17 @@
+rules:
+  # Règle maison : complète les jeux de règles publics, qui ne voient pas
+  # l'injection SQL de la recherche (requête écrite sur plusieurs lignes).
+  - id: requete-sql-fstring
+    languages: [python]
+    severity: ERROR
+    message: >-
+      Requête SQL construite avec une f-string puis exécutée : risque
+      d'injection SQL. Utilisez une requête paramétrée (?).
+    pattern-either:
+      - patterns:
+          - pattern-inside: |
+              $Q = <... f"..." ...>
+              ...
+          - pattern: $DB.execute($Q, ...)
+      - pattern: $DB.execute(<... f"..." ...>, ...)
+
