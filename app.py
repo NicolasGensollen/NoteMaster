@@ -57,11 +57,10 @@ def login():
     if request.method == "POST":
         identifiant = request.form.get("login", "")
         mot_de_passe = hash_password(request.form.get("password", ""))
-        query = (
-            f"SELECT * FROM users WHERE login = '{identifiant}' "
-            f"AND password = '{mot_de_passe}'"
-        )
-        row = get_db().execute(query).fetchone()
+        row = get_db().execute(
+                "SELECT * FROM users WHERE login = ? AND password = ?",
+                (identifiant, mot_de_passe),
+        ).fetchone()
         if row:
             session["user"] = {
                 "id": row["id"],
@@ -138,11 +137,13 @@ def recherche():
     if not user or user["role"] != "prof":
         return redirect(url_for("login"))
     q = request.args.get("q", "")
-    query = (
+    # recherche() : les % du LIKE font partie de la valeur, pas de la requête
+    motif = f"%{q}%"
+    eleves = get_db().execute(
         "SELECT id, prenom, nom FROM users WHERE role = 'eleve' "
-        f"AND (nom LIKE '%{q}%' OR prenom LIKE '%{q}%')"
-    )
-    eleves = get_db().execute(query).fetchall()
+        "AND (nom LIKE ? OR prenom LIKE ?)",
+        (motif, motif),
+    ).fetchall()
     message = None
     if not eleves:
         message = f"Aucun élève ne correspond à « {q} »."
