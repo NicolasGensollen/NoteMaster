@@ -1,9 +1,19 @@
-FROM python:3.13.0-slim-bookworm
-
+# Image de base maintenue : la série 3.13 reçoit les correctifs.
+FROM python:3.13-slim
+ 
 WORKDIR /app
+ 
+# Les dépendances d'abord : couche reconstruite seulement si elles changent.
+COPY requirements.txt .
+RUN pip install --no-cache-dir -r requirements.txt
+ 
+# Puis le code. Le fichier .dockerignore écarte l'historique Git, etc.
 COPY . .
-RUN pip install -r requirements.txt
-
-ENV FLASK_ENV=development
-EXPOSE 5000
+ 
+# Un utilisateur sans privilèges, propriétaire du dossier.
+RUN useradd --create-home --uid 10001 notemaster \
+    && chown -R notemaster /app
+USER notemaster
+ 
+EXPOSE 5001
 CMD ["python", "app.py"]
