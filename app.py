@@ -17,7 +17,7 @@ app.secret_key = "notemaster-secret-2026"
 DB_PATH = os.environ.get("NOTEMASTER_DB", "notemaster.db")
 
 with open(os.path.join(os.path.dirname(__file__), "config.yaml")) as f:
-    SETTINGS = yaml.load(f, Loader=yaml.Loader)
+    SETTINGS = yaml.safe_load(f)
 
 
 def get_db():
