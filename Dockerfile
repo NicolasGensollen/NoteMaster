@@ -5,7 +5,7 @@ WORKDIR /app
  
 # Les dépendances d'abord : couche reconstruite seulement si elles changent.
 COPY requirements.txt .
-RUN pip install --no-cache-dir -r requirements.txt
+RUN pip install --no-cache-dir --only-binary :all: -r requirements.txt
  
 # Puis le code. Le fichier .dockerignore écarte l'historique Git, etc.
 COPY . .
