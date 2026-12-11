@@ -1,0 +1,5 @@
+# Outils de développement. On reprend les dépendances de l'application (-r),
+# en les forçant aux versions déjà figées dans requirements.txt (-c).
+-r requirements.in
+-c requirements.txt
+pytest>=9.0.3
