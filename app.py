@@ -194,4 +194,8 @@ def sante():
 
 
 if __name__ == "__main__":
-    app.run(host="0.0.0.0", port=5001, debug=os.environ.get("NOTEMASTER_DEBUG") == "1")
+    app.run(
+        host=os.environ.get("NOTEMASTER_HOST", "127.0.0.1"),
+        port=5001,
+        debug=os.environ.get("NOTEMASTER_DEBUG") == "1"
+    )

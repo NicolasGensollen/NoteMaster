@@ -16,4 +16,5 @@ RUN useradd --create-home --uid 10001 notemaster \
 USER notemaster
  
 EXPOSE 5001
+ENV NOTEMASTER_HOST=0.0.0.0
 CMD ["python", "app.py"]
