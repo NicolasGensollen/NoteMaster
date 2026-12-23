@@ -60,6 +60,13 @@ jobs:
         with:
           sarif_file: semgrep.sarif
           category: semgrep
+      - name: Règles bloquantes (injection SQL)
+        run: >-
+          semgrep scan
+          --config .semgrep/ 
+          --config r/python.flask.security.injection.tainted-sql-string.tainted-sql-string
+          --metrics=off
+          --error
 
   sca:
     name: Dépendances et SBOM (Trivy)
