@@ -173,8 +173,11 @@ def modifier_note(note_id):
         abort(404)
     if request.method == "POST":
         try:
-            valeur = float(request.form["valeur"])
+            # On traite la donnée après pour éviter nan, inf et autres...
+            valeur = float(request.form["valeur"]) # nosemgrep: python.flask.security.injection.nan-injection.nan-injection
         except (KeyError, ValueError):
+            abort(400)
+        if not 0 <= valeur <= 20:
             abort(400)
         db.execute(
             "UPDATE notes SET valeur = ?, commentaire = ? WHERE id = ?",
