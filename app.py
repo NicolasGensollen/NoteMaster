@@ -14,6 +14,8 @@ from database import hash_password, init_db
 app = Flask(__name__)
 app.secret_key = "notemaster-secret-2026"
 
+app.config["SESSION_COOKIE_SAMESITE"] = "Lax"
+
 DB_PATH = os.environ.get("NOTEMASTER_DB", "notemaster.db")
 
 with open(os.path.join(os.path.dirname(__file__), "config.yaml")) as f:
@@ -34,6 +36,17 @@ def close_db(exception):
     db = g.pop("db", None)
     if db is not None:
         db.close()
+
+
+@app.after_request
+def en_tetes_de_securite(reponse):
+    """Consignes de sécurité envoyées au navigateur avec chaque réponse."""
+    reponse.headers["Content-Security-Policy"] = (
+        "default-src 'self'; frame-ancestors 'none'; form-action 'self'"
+    )
+    reponse.headers["X-Frame-Options"] = "DENY"
+    reponse.headers["X-Content-Type-Options"] = "nosniff"
+    return reponse
 
 
 @app.context_processor
@@ -159,9 +172,13 @@ def modifier_note(note_id):
     if note is None:
         abort(404)
     if request.method == "POST":
+        try:
+            valeur = float(request.form["valeur"])
+        except (KeyError, ValueError):
+            abort(400)
         db.execute(
             "UPDATE notes SET valeur = ?, commentaire = ? WHERE id = ?",
-            (float(request.form["valeur"]), request.form.get("commentaire", ""), note_id),
+            (valeur, request.form.get("commentaire", ""), note_id),
         )
         db.commit()
         return redirect(url_for("index"))
@@ -174,4 +191,4 @@ def sante():
 
 
 if __name__ == "__main__":
-    app.run(host="0.0.0.0", port=5001, debug=True)
+    app.run(host="0.0.0.0", port=5001, debug=os.environ.get("NOTEMASTER_DEBUG") == "1")

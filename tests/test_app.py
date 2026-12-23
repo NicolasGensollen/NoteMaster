@@ -52,3 +52,15 @@ def test_prof_recherche_un_eleve(client):
 
 def test_route_de_sante(client):
     assert client.get("/sante").get_json()["statut"] == "ok"
+
+
+def test_en_tetes_de_securite(client):
+    reponse = client.get("/login")
+    assert "default-src 'self'" in reponse.headers["Content-Security-Policy"]
+    assert reponse.headers["X-Frame-Options"] == "DENY"
+
+
+def test_recherche_echappe_le_html(client):
+    connexion(client, "m.rossi", "algo2026")
+    reponse = client.get("/prof/recherche?q=<script>alert(1)</script>")
+    assert "&lt;script&gt;" in reponse.get_data(as_text=True)

@@ -5,7 +5,7 @@
   <label>Chercher un élève <input name="q" value="{{ q }}" placeholder="Nom ou prénom"></label>
   <button type="submit">Chercher</button>
 </form>
-{% if message %}<p class="aide">{{ message|safe }}</p>{% endif %}
+{% if message %}<p class="aide">{{ message }}</p>{% endif %}
 <ul class="resultats">
 {% for e in eleves %}
   <li><a href="{{ url_for('notes_eleve', eleve_id=e.id) }}">{{ e.prenom }} {{ e.nom }}</a></li>

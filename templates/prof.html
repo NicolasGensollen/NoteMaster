@@ -22,7 +22,7 @@
 {% for c in contestations %}
   <div class="contestation">
     <p><strong>{{ c.prenom }} {{ c.nom }}</strong> conteste « {{ c.intitule }} »</p>
-    <div class="message">{{ c.message|safe }}</div>
+    <div class="message">{{ c.message }}</div>
   </div>
 {% else %}
   <p class="aide">Aucune contestation. Profitez-en.</p>
