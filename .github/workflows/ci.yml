@@ -112,6 +112,24 @@ jobs:
       - run: docker build -t notemaster:${{ github.sha }} .
       - name: Vérifier le contenu de l'image
         run: docker run --rm notemaster:${{ github.sha }} ls -a /app
+      - name: Installer Trivy
+        env:
+          VERSION: "0.77.0"
+          SHA256: "c9504e6ff8184b91e8e7266c84ad8538f76347f1e5488e07cb083855883cd9a6"
+        run: |
+          URL=https://github.com/aquasecurity/trivy/releases/download
+          curl --proto '=https' --tlsv1.2 -sSfL -o trivy.tar.gz \
+            "$URL/v$VERSION/trivy_${VERSION}_Linux-64bit.tar.gz"
+          echo "$SHA256  trivy.tar.gz" | sha256sum -c -
+          tar -xzf trivy.tar.gz trivy
+      - name: Analyser l'image (informatif)
+        run: >-
+          ./trivy image --scanners vuln --ignore-unfixed
+          --severity HIGH,CRITICAL notemaster:${{ github.sha }}
+      - name: Bloquer sur une faille critique corrigeable
+        run: >-
+          ./trivy image --scanners vuln --ignore-unfixed
+          --severity CRITICAL --exit-code 1 notemaster:${{ github.sha }}
 
   dast:
     name: Scan dynamique (ZAP)
