@@ -1,0 +1,63 @@
+name: Veille des dépendances
+ 
+on:
+  schedule:
+    # Chaque nuit à 4h17 UTC. On évite l'heure pile, où les runners sont saturés.
+    - cron: "17 4 * * *"
+  # Un bouton « Run workflow » dans l'onglet Actions, pour ne pas attendre la nuit.
+  workflow_dispatch:
+ 
+permissions:
+  contents: read
+  # Pour ouvrir une issue ou la commenter.
+  issues: write
+ 
+jobs:
+  rescan:
+    name: Re-scan du SBOM en production
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+      - name: Installer Trivy (version épinglée, empreinte vérifiée)
+        env:
+          VERSION: "0.77.0"
+          SHA256: "c9504e6ff8184b91e8e7266c84ad8538f76347f1e5488e07cb083855883cd9a6"
+        run: |
+          URL=https://github.com/aquasecurity/trivy/releases/download
+          curl -sSfL -o trivy.tar.gz \
+            "$URL/v$VERSION/trivy_${VERSION}_Linux-64bit.tar.gz"
+          echo "$SHA256  trivy.tar.gz" | sha256sum -c -
+          tar -xzf trivy.tar.gz trivy
+      - name: Analyser le SBOM de la version en production
+        # Le SBOM ne change pas ; la base des vulnérabilités, si.
+        run: >-
+          ./trivy sbom --ignore-unfixed --severity HIGH,CRITICAL
+          --format json --output resultat.json
+          livraisons/sbom-production.cdx.json
+      - name: Ouvrir ou compléter l'issue de veille
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          TITRE: "Veille : failles connues dans la version en production"
+        run: |
+          N=$(jq '[.Results[]?.Vulnerabilities[]?] | length' resultat.json)
+          echo "Failles élevées ou critiques avec correctif : $N"
+          if [ "$N" -eq 0 ]; then exit 0; fi
+          {
+            echo "Le re-scan du $(date +%F) trouve $N faille(s) élevée(s) ou critique(s) avec correctif dans la version en production."
+            echo
+            echo "| Faille | Paquet | Version installée | Corrigée dans | Sévérité |"
+            echo "|---|---|---|---|---|"
+            jq -r '.Results[]?.Vulnerabilities[]? | "| \(.VulnerabilityID) | \(.PkgName) | \(.InstalledVersion) | \(.FixedVersion) | \(.Severity) |"' resultat.json | sort -u
+            echo
+            echo "Exécution : $GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID"
+          } > corps.md
+          # Une seule issue ouverte à la fois : les nuits suivantes, on la commente.
+          NUM=$(gh issue list --state open --limit 100 --json number,title \
+            --jq '.[] | select(.title == env.TITRE) | .number' | head -n 1)
+          if [ -n "$NUM" ]; then
+            gh issue comment "$NUM" --body-file corps.md
+          else
+            gh issue create --title "$TITRE" --body-file corps.md
+          fi

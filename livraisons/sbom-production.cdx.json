@@ -1,0 +1,191 @@
+{
+  "$schema": "http://cyclonedx.org/schema/bom-1.7.schema.json",
+  "bomFormat": "CycloneDX",
+  "specVersion": "1.7",
+  "serialNumber": "urn:uuid:c9c57e14-ac1f-441a-aff9-b9e280578cde",
+  "version": 1,
+  "metadata": {
+    "timestamp": "2026-12-23T15:02:58+00:00",
+    "tools": {
+      "components": [
+        {
+          "type": "application",
+          "manufacturer": {
+            "name": "Aqua Security Software Ltd."
+          },
+          "group": "aquasecurity",
+          "name": "trivy",
+          "version": "0.74.0"
+        }
+      ]
+    },
+    "component": {
+      "bom-ref": "5195a0e0-7e3a-4282-ba50-ef7d024d4b77",
+      "type": "application",
+      "name": "/tmp/notemaster-production",
+      "properties": [
+        {
+          "name": "aquasecurity:trivy:SchemaVersion",
+          "value": "2"
+        }
+      ]
+    }
+  },
+  "components": [
+    {
+      "bom-ref": "a5ee1793-ef12-4386-8ded-15d6bbb65c25",
+      "type": "application",
+      "name": "requirements.txt",
+      "properties": [
+        {
+          "name": "aquasecurity:trivy:Class",
+          "value": "lang-pkgs"
+        },
+        {
+          "name": "aquasecurity:trivy:Type",
+          "value": "pip"
+        }
+      ]
+    },
+    {
+      "bom-ref": "pkg:pypi/click@8.0.1",
+      "type": "library",
+      "name": "click",
+      "version": "8.0.1",
+      "purl": "pkg:pypi/click@8.0.1",
+      "properties": [
+        {
+          "name": "aquasecurity:trivy:PkgType",
+          "value": "pip"
+        }
+      ]
+    },
+    {
+      "bom-ref": "pkg:pypi/flask@2.0.1",
+      "type": "library",
+      "name": "Flask",
+      "version": "2.0.1",
+      "purl": "pkg:pypi/flask@2.0.1",
+      "properties": [
+        {
+          "name": "aquasecurity:trivy:PkgType",
+          "value": "pip"
+        }
+      ]
+    },
+    {
+      "bom-ref": "pkg:pypi/itsdangerous@2.0.1",
+      "type": "library",
+      "name": "itsdangerous",
+      "version": "2.0.1",
+      "purl": "pkg:pypi/itsdangerous@2.0.1",
+      "properties": [
+        {
+          "name": "aquasecurity:trivy:PkgType",
+          "value": "pip"
+        }
+      ]
+    },
+    {
+      "bom-ref": "pkg:pypi/jinja2@3.0.1",
+      "type": "library",
+      "name": "Jinja2",
+      "version": "3.0.1",
+      "purl": "pkg:pypi/jinja2@3.0.1",
+      "properties": [
+        {
+          "name": "aquasecurity:trivy:PkgType",
+          "value": "pip"
+        }
+      ]
+    },
+    {
+      "bom-ref": "pkg:pypi/markupsafe@2.0.1",
+      "type": "library",
+      "name": "MarkupSafe",
+      "version": "2.0.1",
+      "purl": "pkg:pypi/markupsafe@2.0.1",
+      "properties": [
+        {
+          "name": "aquasecurity:trivy:PkgType",
+          "value": "pip"
+        }
+      ]
+    },
+    {
+      "bom-ref": "pkg:pypi/pyyaml@5.3.1",
+      "type": "library",
+      "name": "PyYAML",
+      "version": "5.3.1",
+      "purl": "pkg:pypi/pyyaml@5.3.1",
+      "properties": [
+        {
+          "name": "aquasecurity:trivy:PkgType",
+          "value": "pip"
+        }
+      ]
+    },
+    {
+      "bom-ref": "pkg:pypi/werkzeug@2.0.1",
+      "type": "library",
+      "name": "Werkzeug",
+      "version": "2.0.1",
+      "purl": "pkg:pypi/werkzeug@2.0.1",
+      "properties": [
+        {
+          "name": "aquasecurity:trivy:PkgType",
+          "value": "pip"
+        }
+      ]
+    }
+  ],
+  "dependencies": [
+    {
+      "ref": "5195a0e0-7e3a-4282-ba50-ef7d024d4b77",
+      "dependsOn": [
+        "a5ee1793-ef12-4386-8ded-15d6bbb65c25"
+      ]
+    },
+    {
+      "ref": "a5ee1793-ef12-4386-8ded-15d6bbb65c25",
+      "dependsOn": [
+        "pkg:pypi/click@8.0.1",
+        "pkg:pypi/flask@2.0.1",
+        "pkg:pypi/itsdangerous@2.0.1",
+        "pkg:pypi/jinja2@3.0.1",
+        "pkg:pypi/markupsafe@2.0.1",
+        "pkg:pypi/pyyaml@5.3.1",
+        "pkg:pypi/werkzeug@2.0.1"
+      ]
+    },
+    {
+      "ref": "pkg:pypi/click@8.0.1",
+      "dependsOn": []
+    },
+    {
+      "ref": "pkg:pypi/flask@2.0.1",
+      "dependsOn": []
+    },
+    {
+      "ref": "pkg:pypi/itsdangerous@2.0.1",
+      "dependsOn": []
+    },
+    {
+      "ref": "pkg:pypi/jinja2@3.0.1",
+      "dependsOn": []
+    },
+    {
+      "ref": "pkg:pypi/markupsafe@2.0.1",
+      "dependsOn": []
+    },
+    {
+      "ref": "pkg:pypi/pyyaml@5.3.1",
+      "dependsOn": []
+    },
+    {
+      "ref": "pkg:pypi/werkzeug@2.0.1",
+      "dependsOn": []
+    }
+  ],
+  "vulnerabilities": []
+}
