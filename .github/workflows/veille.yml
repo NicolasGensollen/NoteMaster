@@ -25,7 +25,7 @@ jobs:
           SHA256: "c9504e6ff8184b91e8e7266c84ad8538f76347f1e5488e07cb083855883cd9a6"
         run: |
           URL=https://github.com/aquasecurity/trivy/releases/download
-          curl -sSfL -o trivy.tar.gz \
+          curl --proto '=https' --tlsv1.2 -sSfL -o trivy.tar.gz \
             "$URL/v$VERSION/trivy_${VERSION}_Linux-64bit.tar.gz"
           echo "$SHA256  trivy.tar.gz" | sha256sum -c -
           tar -xzf trivy.tar.gz trivy
