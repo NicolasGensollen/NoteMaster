@@ -1,0 +1,6 @@
+10020	FAIL	(Anti-clickjacking absent : corrigé au TP 5)
+10021	FAIL	(X-Content-Type-Options absent : corrigé au TP 5)
+10038	FAIL	(CSP absente : corrigée au TP 5)
+40012	FAIL	(XSS réfléchie : corrigée au TP 5)
+10036	IGNORE	(Version du serveur : serveur de développement, accepté)
+10111	IGNORE	(Formulaire de connexion repéré : simple information)

@@ -42,7 +42,7 @@ def close_db(exception):
 def en_tetes_de_securite(reponse):
     """Consignes de sécurité envoyées au navigateur avec chaque réponse."""
     reponse.headers["Content-Security-Policy"] = (
-        "default-src 'self'; frame-ancestors 'none'; form-action 'self'"
+        "default-src 'self'; base-uri 'self'; frame-ancestors 'none'; form-action 'self'"
     )
     reponse.headers["X-Frame-Options"] = "DENY"
     reponse.headers["X-Content-Type-Options"] = "nosniff"
