@@ -45,7 +45,6 @@ def en_tetes_de_securite(reponse):
         "default-src 'self'; base-uri 'self'; frame-ancestors 'none'; form-action 'self'"
     )
     reponse.headers["X-Frame-Options"] = "DENY"
-    reponse.headers["X-Content-Type-Options"] = "nosniff"
     return reponse
 
 
