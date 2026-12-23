@@ -105,3 +105,61 @@ jobs:
       - run: docker build -t notemaster:${{ github.sha }} .
       - name: Vérifier le contenu de l'image
         run: docker run --rm notemaster:${{ github.sha }} ls -a /app
+
+  dast:
+    name: Scan dynamique (ZAP)
+    runs-on: ubuntu-latest
+    needs: build
+    timeout-minutes: 15
+    env:
+      # Image épinglée par son empreinte
+      ZAP_IMAGE: ghcr.io/zaproxy/zaproxy:2.17.1@sha256:d0fa70b1d435b883ed66ab97f8b50a5406dc75e9fbaeef80a8884293c8f9437c
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+      - name: Démarrer NoteMaster
+        run: |
+          docker build -t notemaster:ci .
+          docker network create zapnet
+          docker run -d --name notemaster --network zapnet -p 5001:5001 notemaster:ci
+          for i in $(seq 1 30); do
+            curl -sf -o /dev/null http://localhost:5001/login && exit 0
+            sleep 1
+          done
+          docker logs notemaster
+          exit 1
+      - name: Se connecter en professeur
+        run: |
+          COOKIE=$(curl -s -i -d "login=m.rossi&password=algo2026" \
+            http://localhost:5001/login \
+            | grep -i '^set-cookie' | sed -E 's/.*(session=[^;]*).*/\1/')
+          test -n "$COOKIE"
+          # Le cookie vaut un mot de passe : on le masque dans les journaux.
+          echo "::add-mask::$COOKIE"
+          echo "COOKIE=$COOKIE" >> "$GITHUB_ENV"
+      - name: Scanner avec ZAP
+        run: |
+          mkdir rapport
+          cp .zap/regles-zap.tsv rapport/
+          # ZAP tourne avec son propre utilisateur, qui doit pouvoir écrire ici.
+          chmod 777 rapport
+          docker run --rm --network zapnet -v "$PWD/rapport:/zap/wrk:rw" "$ZAP_IMAGE" \
+            zap-full-scan.py -t http://notemaster:5001/prof \
+            -c regles-zap.tsv -I -s \
+            -r rapport-zap.html -w rapport-zap.md \
+            -z "-config replacer.full_list(0).description=auth \
+                -config replacer.full_list(0).enabled=true \
+                -config replacer.full_list(0).matchtype=REQ_HEADER \
+                -config replacer.full_list(0).matchstr=Cookie \
+                -config replacer.full_list(0).regex=false \
+                -config replacer.full_list(0).replacement=$COOKIE"
+      - name: Résumé dans la page de l'exécution
+        if: always() && hashFiles('raport/rapport-zap.md') != ''
+        # Le tableau des alertes, sans le détail (qui reste dans le rapport HTML).
+        run: sed '/^## Alert Detail/,$d' rapport/rapport-zap.md >> "$GITHUB_STEP_SUMMARY"
+      - name: Conserver le rapport
+        if: always() && hashFiles('rapport/rapport-zap.html') != ''
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: rapport-zap
+          path: rapport/rapport-zap.html
+
