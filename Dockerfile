@@ -1,5 +1,5 @@
 # Image de base maintenue : la série 3.13 reçoit les correctifs.
-FROM python:3.13-slim
+FROM python:3.15-slim
  
 WORKDIR /app
  
